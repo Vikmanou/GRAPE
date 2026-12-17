@@ -1,21 +1,14 @@
 //! What the paths panel shows about P and W records.
 
-use crate::store::csr::{end, link_ends};
+use crate::store::csr::link_ends;
 use crate::store::graph::Graph;
-use crate::store::paths::REVERSE;
-
-/// The end a step leaves its segment by, and the end it enters it by.
-fn step_ends(step: u32) -> (u32, u32) {
-    let segment = step & !REVERSE;
-    let reverse = step & REVERSE != 0;
-    (end(segment, !reverse), end(segment, reverse))
-}
+use crate::store::paths::{entering, leaving, segment_of};
 
 /// Bases the link from `a`'s leaving end to `b`'s entering end overlaps on
 /// `b`; 0 when no such link exists.
 pub fn overlap_into(g: &Graph, a: u32, b: u32) -> u32 {
-    let (leave, _) = step_ends(a);
-    let (_, enter) = step_ends(b);
+    let leave = leaving(a);
+    let enter = entering(b);
     let adjacency = &g.adjacency;
     let range =
         adjacency.offsets[leave as usize] as usize..adjacency.offsets[leave as usize + 1] as usize;
@@ -40,7 +33,7 @@ pub fn path_length(g: &Graph, path: usize) -> u64 {
     let lengths = &g.segments.length;
     let mut total = 0u64;
     for (k, &step) in steps.iter().enumerate() {
-        let length = u64::from(lengths[(step & !REVERSE) as usize]);
+        let length = u64::from(lengths[segment_of(step) as usize]);
         let overlap = if k == 0 {
             0
         } else {

@@ -58,7 +58,7 @@ pub fn bandage_order(a: &[u8], b: &[u8]) -> Ordering {
 }
 
 /// What Qt's `QString::toLongLong` accepts: an optional sign, then decimal digits.
-fn integer(name: &[u8]) -> Option<i64> {
+pub(crate) fn integer(name: &[u8]) -> Option<i64> {
     std::str::from_utf8(name).ok()?.trim_ascii().parse().ok()
 }
 

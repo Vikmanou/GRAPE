@@ -5,44 +5,16 @@
 //! forward, then backward, through links that are the only one at both ends.
 
 use crate::analysis::paths::overlap_into;
-use crate::store::csr::end;
 use crate::store::graph::Graph;
-use crate::store::paths::REVERSE;
+use crate::store::paths::{REVERSE, entering, leaving};
+pub use crate::store::paths::{is_reverse, segment_of, step};
+use crate::write::gfa::segment_order;
 use std::collections::VecDeque;
-
-pub fn step(segment: u32, reverse: bool) -> u32 {
-    segment | if reverse { REVERSE } else { 0 }
-}
-
-pub fn segment_of(step: u32) -> u32 {
-    step & !REVERSE
-}
-
-pub fn is_reverse(step: u32) -> bool {
-    step & REVERSE != 0
-}
-
-fn leaving(s: u32) -> u32 {
-    end(segment_of(s), !is_reverse(s))
-}
-
-fn entering(s: u32) -> u32 {
-    end(segment_of(s), is_reverse(s))
-}
-
-/// QMap orders node names as QStrings with their sign; byte order of UTF-8
-/// matches it except for characters beyond the Basic Multilingual Plane.
-fn bandage_map_order(a: &[u8], b: &[u8]) -> std::cmp::Ordering {
-    a.iter().chain(b"+").cmp(b.iter().chain(b"+"))
-}
 
 /// Chains of two or more oriented segments, in the order Bandage merges them.
 pub fn chains(g: &Graph) -> Vec<Vec<u32>> {
     let n = g.segments.len();
-    let mut order: Vec<u32> = (0..n as u32)
-        .filter(|&s| g.segments.is_defined(s))
-        .collect();
-    order.sort_by(|&a, &b| bandage_map_order(g.names.get(a), g.names.get(b)));
+    let order = segment_order(g, None);
     let mut unchecked: Vec<bool> = (0..n as u32).map(|s| g.segments.is_defined(s)).collect();
     let adjacency = &g.adjacency;
     let only_link = |e: u32| match adjacency.neighbours(e) {

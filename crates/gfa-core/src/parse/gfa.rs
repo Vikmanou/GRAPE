@@ -7,7 +7,7 @@ use crate::parse::colors::parse_color;
 use crate::parse::fields::{self, Overlap};
 use crate::parse::warnings::{FatalError, WarningKind, show};
 use crate::store::graph::DepthTag;
-use crate::store::paths::{PathKind, REVERSE, walk_steps};
+use crate::store::paths::{PathKind, step, walk_steps};
 use crate::store::seg_flags;
 use crate::store::seq::BaseCount;
 
@@ -360,7 +360,7 @@ fn push_step(b: &mut Builder, seg: &[u8], reverse: bool, no: u64) -> bool {
         b.paths.discard_pending();
         return false;
     };
-    b.paths.steps.push(id | if reverse { REVERSE } else { 0 });
+    b.paths.steps.push(step(id, reverse));
     true
 }
 

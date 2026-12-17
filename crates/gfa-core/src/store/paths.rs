@@ -1,7 +1,30 @@
+use crate::store::csr::end;
 use crate::store::names::{Arena, Full};
 
 /// Step bit for the reverse orientation.
 pub const REVERSE: u32 = 1 << 31;
+
+pub fn step(segment: u32, reverse: bool) -> u32 {
+    segment | if reverse { REVERSE } else { 0 }
+}
+
+pub fn segment_of(step: u32) -> u32 {
+    step & !REVERSE
+}
+
+pub fn is_reverse(step: u32) -> bool {
+    step & REVERSE != 0
+}
+
+/// The end a step leaves its segment by.
+pub fn leaving(step: u32) -> u32 {
+    end(segment_of(step), !is_reverse(step))
+}
+
+/// The end a step enters its segment by.
+pub fn entering(step: u32) -> u32 {
+    end(segment_of(step), is_reverse(step))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PathKind {

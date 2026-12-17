@@ -11,7 +11,7 @@
 use crate::store::graph::{DepthTag, Graph};
 use crate::store::link_bits;
 use crate::write::colour_names::BANDAGE_COLOUR_NAMES;
-use crate::write::fasta::{DEFAULT_DEPTH, format_g};
+use crate::write::fasta::{DEFAULT_DEPTH, format_g, integer};
 use std::cmp::Ordering;
 
 /// One bit per segment; `None` keeps every segment.
@@ -24,7 +24,9 @@ fn kept(keep: Keep, segment: u32) -> bool {
     })
 }
 
-/// Segments in the order Bandage writes them.
+/// Segments in the order of Bandage's node map. QMap orders node names as
+/// QStrings with their sign; byte order of UTF-8 matches it except for
+/// characters beyond the Basic Multilingual Plane.
 pub fn segment_order(g: &Graph, keep: Keep) -> Vec<u32> {
     let mut ids: Vec<u32> = (0..g.segments.len() as u32)
         .filter(|&s| g.segments.is_defined(s) && kept(keep, s))
@@ -162,10 +164,6 @@ fn positive_edge(g: &Graph, l: usize) -> Edge {
         }
     };
     if positive { given } else { mirror }
-}
-
-fn integer(name: &[u8]) -> Option<i64> {
-    std::str::from_utf8(name).ok()?.trim_ascii().parse().ok()
 }
 
 /// `compareEdgePointers`: numerically by start then end when every name is
