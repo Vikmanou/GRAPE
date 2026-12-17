@@ -13,8 +13,7 @@ import type { Bounds } from '../core/camera';
 import type { Hidden } from '../core/Visibility';
 import { DEFAULT_DISPLAY } from '../style/display';
 import { palettes } from '../style/palette';
-import { RIBBON_WIDTH, STRAND_SHIFT } from '../style/widths';
-import { drawnView } from '../style/uniforms';
+import { drawnView, selectionArea } from '../style/uniforms';
 import { captureTarget, readTexture } from './capture';
 import { createGpuContext } from './device';
 import type { Atlas } from '../text/Atlas';
@@ -208,15 +207,8 @@ export class WebGpuBackend implements Backend {
     const view = this.lastView;
     const drawn = this.renderer.drawn;
     if (!view || !drawn || !this.positioned) return new Uint32Array(0);
-    const world = (x: number, y: number) => [
-      view.centerX + (x - view.width / 2) / view.zoom,
-      view.centerY + (y - view.height / 2) / view.zoom,
-    ];
-    const [minX = 0, minY = 0] = world(box.minX, box.minY);
-    const [maxX = 0, maxY = 0] = world(box.maxX, box.maxY);
-    const shift = this.style.display.double ? STRAND_SHIFT : 0;
-    const half = Math.max(RIBBON_WIDTH / 2, 0.5 / view.zoom) + shift;
-    return this.queries.selectBox(drawn, { minX, minY, maxX, maxY }, half);
+    const { area, half } = selectionArea(view, this.style, box);
+    return this.queries.selectBox(drawn, area, half);
   }
 
   async bounds(of: Uint32Array<ArrayBuffer>): Promise<Bounds | undefined> {

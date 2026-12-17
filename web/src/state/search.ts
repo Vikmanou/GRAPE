@@ -9,7 +9,7 @@ export const DEFAULT_SEED = 15;
 export const MIN_SEED = 8;
 export const MAX_SEED = 16;
 /** Hits listed per query; the rest are drawn and counted. */
-export const SHOWN_HITS = 200;
+const SHOWN_HITS = 200;
 /** Parts of hits drawn, best first within each query. */
 export const MAX_BANDS = 200_000;
 

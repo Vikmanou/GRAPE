@@ -7,12 +7,12 @@ import type { Context } from './store';
 
 export type RangedMode = 'depth' | 'gc' | 'length';
 
-export function isRanged(mode: ColorMode): mode is RangedMode {
+function isRanged(mode: ColorMode): mode is RangedMode {
   return mode === 'depth' || mode === 'gc' || mode === 'length';
 }
 
 /** Depth starts at Bandage's automatic range, its first to third quartile (`getDepthColour`). */
-export function autoRange(mode: RangedMode, stats: GraphStats): ColorRange {
+function autoRange(mode: RangedMode, stats: GraphStats): ColorRange {
   const range = (scale: ColorRange['scale'], min: number, max: number): ColorRange =>
     Number.isFinite(min) && Number.isFinite(max) ? { scale, min, max } : { scale, min: 0, max: 1 };
   switch (mode) {

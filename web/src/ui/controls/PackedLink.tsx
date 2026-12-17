@@ -12,7 +12,7 @@ type Packing =
   | { state: 'failed'; message: string };
 
 /** Message limits: Discord 2,000 characters, Teams about 28 KB, Slack 40,000. */
-export function linkFit(chars: number): string {
+function linkFit(chars: number): string {
   if (chars <= 2000) return 'Short enough for any chat app.';
   if (chars <= 28_000) return 'Fits a Slack or Teams message; too long for Discord (2,000 characters).';
   if (chars <= 40_000) return 'Fits a Slack message (40,000 characters); too long for Teams and Discord.';

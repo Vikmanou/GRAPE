@@ -1,5 +1,6 @@
 import type { Geometry } from '../../workers/protocol/layout';
 import type { SegmentData, Style, View } from '../core/backend';
+import type { Bounds } from '../core/camera';
 import { mix, NO_TAG_COLOR, UNIFORM_COLOR, UNIFORM_REVERSE_COLOR } from './colors';
 import { COLOR_MODES } from './display';
 import { packRgba, palettes, type Rgba } from './palette';
@@ -11,7 +12,7 @@ import { LINK_WIDTH, linkFade, outlineWidth, RIBBON_WIDTH, STRAND_SHIFT } from '
 
 /** Ribbons are smoothed from this many pixels wide, in this many steps per piece. */
 const SMOOTH_MIN_PX = 2;
-export const SMOOTH_STEPS = 4;
+const SMOOTH_STEPS = 4;
 
 /** What a backend draws with: the camera and the colours and widths of this frame. */
 export interface DrawnView extends View {
@@ -49,6 +50,17 @@ export function drawnView(view: View, style: Style, hover: number | undefined): 
     outlineWidth: outlineWidth(screenZoom),
     hover,
     smoothSteps: smoothSteps(view, screenZoom),
+  };
+}
+
+/** A screen box in world units, and how far from it a ribbon's centre line may be to count as inside. */
+export function selectionArea(view: View, style: Style, box: Bounds): { area: Bounds; half: number } {
+  const x = (sx: number) => view.centerX + (sx - view.width / 2) / view.zoom;
+  const y = (sy: number) => view.centerY + (sy - view.height / 2) / view.zoom;
+  const shift = style.display.double ? STRAND_SHIFT : 0;
+  return {
+    area: { minX: x(box.minX), minY: y(box.minY), maxX: x(box.maxX), maxY: y(box.maxY) },
+    half: Math.max(RIBBON_WIDTH / 2, 0.5 / view.zoom) + shift,
   };
 }
 

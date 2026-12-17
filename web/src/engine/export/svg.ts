@@ -6,7 +6,7 @@ import { depthWidth, LINK_WIDTH, linkFade, outlineWidth, RIBBON_WIDTH, STRAND_SH
 import { anchor, chain, type Chains, linkControls, type Point, point, spriteCenter, stretch } from './shapes';
 
 /** The spec's cap (Features 11): past it the SVG is too heavy to open. */
-export const SVG_MAX_SEGMENTS = 50_000;
+const SVG_MAX_SEGMENTS = 50_000;
 /** Segments written between yields to the event loop. */
 const SLICE = 2_000;
 /** `DIMMED` in graph.wgsl: dimmed segments keep this much of their colour and fade into the background. */

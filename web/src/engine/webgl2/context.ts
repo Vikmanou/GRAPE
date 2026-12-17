@@ -1,5 +1,5 @@
 /** Data textures are this many texels wide; `texel` in common.glsl matches. */
-export const TEXTURE_WIDTH = 4096;
+const TEXTURE_WIDTH = 4096;
 
 const PREAMBLE = `#version 300 es
 precision highp float;

@@ -5,7 +5,7 @@ const query = '(prefers-color-scheme: dark)';
 /** The theme the user picked; `system` follows the OS. */
 export type ThemeChoice = 'system' | Theme;
 
-export function systemTheme(): Theme {
+function systemTheme(): Theme {
   return window.matchMedia(query).matches ? 'dark' : 'light';
 }
 

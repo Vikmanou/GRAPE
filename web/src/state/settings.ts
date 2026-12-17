@@ -32,7 +32,7 @@ export function savedDisplay({
   return { color, widthByDepth, dimUnselected, double, linkFullPx, spritePx };
 }
 
-export function settingsOf(s: AppState): Settings {
+function settingsOf(s: AppState): Settings {
   const display = savedDisplay(s.displayOptions);
   return {
     theme: s.themeChoice,

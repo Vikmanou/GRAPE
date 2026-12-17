@@ -21,7 +21,7 @@ export function resultTransfers({ components, warnings, topology, attributes }: 
   ];
 }
 
-export function attributeTransfers({ depth, gc, tagColors, tagColors2 }: SegmentAttributes): ArrayBuffer[] {
+function attributeTransfers({ depth, gc, tagColors, tagColors2 }: SegmentAttributes): ArrayBuffer[] {
   return [depth, gc, tagColors.segments, tagColors.colors, tagColors2.segments, tagColors2.colors].map((a) => a.buffer);
 }
 

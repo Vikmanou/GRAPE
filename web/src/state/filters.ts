@@ -14,7 +14,7 @@ export interface Filters {
   drawn: Uint8Array | undefined;
 }
 
-export const NO_FILTERS: Filters = {
+const NO_FILTERS: Filters = {
   neighbourhood: undefined,
   components: undefined,
   minComponentLength: 0,

@@ -38,7 +38,7 @@ export interface PathStep {
   reverse: boolean;
 }
 
-export function segmentsOf(steps: Uint32Array): Uint32Array {
+function segmentsOf(steps: Uint32Array): Uint32Array {
   return Uint32Array.from(steps, (step) => (step & ~REVERSE_STEP) >>> 0);
 }
 

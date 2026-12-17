@@ -14,8 +14,7 @@ import type { Hidden } from '../core/Visibility';
 import { CpuLayoutDriver } from '../layout/CpuLayoutDriver';
 import { DEFAULT_DISPLAY } from '../style/display';
 import { palettes } from '../style/palette';
-import { drawnView } from '../style/uniforms';
-import { RIBBON_WIDTH, STRAND_SHIFT } from '../style/widths';
+import { drawnView, selectionArea } from '../style/uniforms';
 import type { Atlas } from '../text/Atlas';
 import { capture } from './capture';
 import { Resources } from './context';
@@ -181,19 +180,10 @@ export class WebGl2Backend implements Backend {
     const view = this.lastView;
     const graph = this.renderer.current;
     if (!view || !graph?.grid || !this.positioned) return Promise.resolve(new Uint32Array(0));
-    const world = (x: number, y: number) => [
-      view.centerX + (x - view.width / 2) / view.zoom,
-      view.centerY + (y - view.height / 2) / view.zoom,
-    ];
-    const [minX = 0, minY = 0] = world(box.minX, box.minY);
-    const [maxX = 0, maxY = 0] = world(box.maxX, box.maxY);
-    const shift = this.style.display.double ? STRAND_SHIFT : 0;
-    const half = Math.max(RIBBON_WIDTH / 2, 0.5 / view.zoom) + shift;
+    const { area, half } = selectionArea(view, this.style, box);
     const g = { positions: graph.positions, pieces: graph.geometry.pieces, links: graph.geometry.links };
     const { marks, items } = this.scratch;
-    return Promise.resolve(
-      selectBox(g, graph.grid, graph.geometry.segments, { minX, minY, maxX, maxY }, half, marks, items),
-    );
+    return Promise.resolve(selectBox(g, graph.grid, graph.geometry.segments, area, half, marks, items));
   }
 
   bounds(of: Uint32Array<ArrayBuffer>): Promise<Bounds | undefined> {

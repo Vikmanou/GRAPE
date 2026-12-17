@@ -62,11 +62,6 @@ export function coversGrid(grid: PositionGrid, area: Bounds): boolean {
   );
 }
 
-/** The same grid with its frame moved by `-dx, -dy`, for positions relative to an origin. */
-export function shiftGrid(grid: PositionGrid, dx: number, dy: number): PositionGrid {
-  return { ...grid, minX: grid.minX - dx, minY: grid.minY - dy };
-}
-
 function overlaps(x0: number, y0: number, x1: number, y1: number, area: Bounds): boolean {
   return x1 >= area.minX && x0 <= area.maxX && y1 >= area.minY && y0 <= area.maxY;
 }

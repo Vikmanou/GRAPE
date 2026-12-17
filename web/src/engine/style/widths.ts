@@ -15,7 +15,7 @@ export const STRAND_SHIFT = 2;
 export const LINK_FULL_PX = 3;
 
 /** The share of full strength links keep at ribbons 1 pixel wide, so they stay followable. */
-export const LINK_FLOOR = 0.4;
+const LINK_FLOOR = 0.4;
 /** Links are gone once ribbons are this many pixels wide. */
 const LINK_GONE_PX = 0.2;
 

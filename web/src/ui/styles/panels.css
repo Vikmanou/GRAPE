@@ -144,12 +144,6 @@ select option {
   font-family: ui-monospace, monospace;
 }
 
-.segment-name {
-  margin: 4px 0 8px;
-  font-weight: 600;
-  word-break: break-all;
-}
-
 .info-panel h3 {
   font-size: 0.9rem;
   margin: 14px 0 4px;

@@ -1,7 +1,7 @@
 export class ShareLinkError extends Error {}
 
 /** A link that carries the whole graph: `#g=<version>.<base64url payload>` (workers/pack/payload.ts). */
-export const PACKED_VERSION = 1;
+const PACKED_VERSION = 1;
 const PACKED_PREFIX = '#g=';
 
 export function packedFragment(payload: string): string {
