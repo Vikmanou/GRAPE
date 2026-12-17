@@ -1,25 +1,11 @@
-import type { PlacedLabels } from '../core/backend';
+import type { LabelMetrics, PlacedLabels, View } from '../core/backend';
 import { bind, Buffers, groups } from './layout/gpu';
 import type { Kernels } from './layout/kernels';
 
 /** Matches `Place` in labels.wgsl: 14 words, padded to 16. */
 const PLACE_BYTES = 64;
 
-export interface Placement {
-  centerX: number;
-  centerY: number;
-  /** Pixels per world unit. */
-  zoom: number;
-  width: number;
-  height: number;
-  /** A label's box per character and per line, in pixels. */
-  advance: number;
-  lineHeight: number;
-  /** Side of a grid cell, in pixels. */
-  cell: number;
-  /** Label only chains at least as long on screen as the label is wide. */
-  fit: boolean;
-}
+export type Placement = View & LabelMetrics;
 
 /** What placement reads per segment: the segment table, positions and label sizes. */
 export interface LabelSource {
@@ -48,10 +34,6 @@ export class LabelPlacer {
   setSizes(sizes: Uint32Array<ArrayBuffer> | undefined): void {
     this.buffers.release(this.sizes);
     this.sizes = sizes && sizes.length > 0 ? this.buffers.upload('label sizes', sizes) : undefined;
-  }
-
-  get ready(): boolean {
-    return this.sizes !== undefined;
   }
 
   async place(source: LabelSource, at: Placement): Promise<PlacedLabels> {

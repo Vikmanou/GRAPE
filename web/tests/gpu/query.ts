@@ -4,14 +4,15 @@
 
 import { Buffers } from '../../src/engine/webgpu/layout/gpu';
 import type { Kernels } from '../../src/engine/webgpu/layout/kernels';
-import { Queries, type WorldBox } from '../../src/engine/webgpu/query';
+import type { Bounds } from '../../src/engine/core/camera';
+import { Queries } from '../../src/engine/webgpu/query';
 import { assert, random } from './reference';
 
 /**
  * Distance between segment `a, b` and the box. Distance to a convex box is
  * convex along the segment, so a ternary search over the segment finds it.
  */
-function segmentToBox(box: WorldBox, ax: number, ay: number, bx: number, by: number): number {
+function segmentToBox(box: Bounds, ax: number, ay: number, bx: number, by: number): number {
   const at = (t: number) => {
     const [x, y] = [ax + t * (bx - ax), ay + t * (by - ay)];
     return Math.hypot(Math.max(box.minX - x, 0, x - box.maxX), Math.max(box.minY - y, 0, y - box.maxY));

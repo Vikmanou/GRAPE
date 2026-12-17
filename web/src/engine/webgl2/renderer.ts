@@ -46,7 +46,6 @@ interface Graph {
   /** `x, y` per point relative to the view's origin; queries read it. */
   positions: Float32Array;
   geometry: Geometry;
-  firstPiece: Uint32Array;
   visible: Visible;
   /** One bit per selected segment, then per hidden segment, then per hidden link. */
   flags: Uint32Array;
@@ -117,7 +116,6 @@ export class Renderer {
     const pieceCount = geometry.pieces.length / 2;
     const linkCount = geometry.links.length / 4;
     const relative = new Float32Array(geometry.points * 2);
-    const firstPiece = firstPieces(geometry.segmentPieces);
     const g = { positions: relative, pieces: geometry.pieces, links: geometry.links };
     this.graph = {
       styled: { segments: n, seed, meanDepth: data.meanDepth },
@@ -127,8 +125,7 @@ export class Renderer {
       table: tableData,
       positions: relative,
       geometry,
-      firstPiece,
-      visible: new Visible(g, firstPiece, pieceCount, linkCount),
+      visible: new Visible(g, firstPieces(geometry.segmentPieces), pieceCount, linkCount),
       flags,
       selected: flags.subarray(0, words),
       grid: undefined,

@@ -1,3 +1,4 @@
+import { bitWords } from '../../core/bits';
 import { bind, Buffers, groups } from './gpu';
 import type { Kernels } from './kernels';
 
@@ -28,12 +29,11 @@ export class Pins {
   constructor(
     private readonly device: GPUDevice,
     private readonly kernels: Kernels,
-    segments: number,
     private readonly starts: Uint32Array,
     private readonly pieces: Uint8Array,
   ) {
     const b = (this.buffers = new Buffers(device));
-    this.bits = new Uint32Array(Math.ceil(segments / 32));
+    this.bits = new Uint32Array(bitWords(starts.length));
     this.pinned = b.storage('pinned segments', this.bits.byteLength);
     this.moveUniform = b.uniform('move', new ArrayBuffer(16));
     this.mobilityUniform = b.uniform('mobility', new ArrayBuffer(16));

@@ -9,7 +9,7 @@ export interface ColorRange {
 /** Log scales treat zero and below as this. */
 const LOG_FLOOR = 1e-30;
 
-function along(value: number, scale: Scale): number {
+export function along(value: number, scale: Scale): number {
   return scale === 'log' ? Math.log(Math.max(value, LOG_FLOOR)) : value;
 }
 

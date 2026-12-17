@@ -70,7 +70,7 @@ export class GpuLayoutDriver implements LayoutDriver {
   /** Each segment's first point and piece count, for dragging it. */
   setSegments(starts: Uint32Array, pieces: Uint8Array): void {
     this.pins?.destroy();
-    this.pins = new Pins(this.device, this.kernels, starts.length, starts, pieces);
+    this.pins = new Pins(this.device, this.kernels, starts, pieces);
   }
 
   get atLevelZero(): boolean {

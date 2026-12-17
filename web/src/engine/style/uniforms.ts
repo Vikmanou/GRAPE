@@ -5,6 +5,7 @@ import { mix, NO_TAG_COLOR, UNIFORM_COLOR, UNIFORM_REVERSE_COLOR } from './color
 import { COLOR_MODES, type DisplayOptions } from './display';
 import { packRgba, palettes, type Rgba } from './palette';
 import { ramp, RAMP_SIZE } from './ramps';
+import { along } from './scales';
 import { LINK_WIDTH, linkFade, MAX_RIBBON_WIDTH, outlineWidth, RIBBON_WIDTH, STRAND_SHIFT } from './widths';
 
 // The blocks below are laid out for both shader languages: WGSL's uniform
@@ -124,14 +125,13 @@ export const STYLE_BYTES = (HEADER_WORDS + RAMP_SIZE) * 4;
 /** `dim` when unselected segments should fade now. */
 export function packStyle(out: ArrayBuffer, style: Style, graph: StyledGraph, dim: boolean): void {
   const { display } = style;
-  const log = display.range.scale === 'log';
-  const along = (v: number) => (log ? Math.log(Math.max(v, 1e-30)) : v);
+  const { scale } = display.range;
   const u = new Uint32Array(out);
   const f = new Float32Array(out);
   u[0] = COLOR_MODES.indexOf(display.color);
-  u[1] = log ? 1 : 0;
-  f[2] = along(display.range.min);
-  f[3] = along(display.range.max);
+  u[1] = scale === 'log' ? 1 : 0;
+  f[2] = along(display.range.min, scale);
+  f[3] = along(display.range.max, scale);
   u[4] = mix(graph.seed);
   u[5] = graph.segments;
   u[6] = display.widthByDepth ? 1 : 0;

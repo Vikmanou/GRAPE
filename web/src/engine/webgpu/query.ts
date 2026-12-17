@@ -1,3 +1,4 @@
+import type { Bounds } from '../core/camera';
 import { bind, groups, readBuffer } from './layout/gpu';
 import type { Kernels } from './layout/kernels';
 import type { Drawn as AllDrawn } from './renderer';
@@ -6,13 +7,6 @@ type Drawn = Pick<AllDrawn, 'positions' | 'pieces' | 'pieceCount' | 'segments'>;
 
 /** Matches `Query` in query.wgsl. */
 const QUERY_BYTES = 32;
-
-export interface WorldBox {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-}
 
 /** Inverse of `ordered` in query.wgsl. */
 function unordered(u: number): number {
@@ -28,7 +22,7 @@ export class Queries {
   ) {}
 
   /** One bit per segment whose ribbon, `half` wide, touches `box` (in the positions' frame). */
-  async selectBox(drawn: Drawn, box: WorldBox, half: number): Promise<Uint32Array<ArrayBuffer>> {
+  async selectBox(drawn: Drawn, box: Bounds, half: number): Promise<Uint32Array<ArrayBuffer>> {
     const words = Math.ceil(drawn.segments / 32);
     const device = this.device;
     const uniform = device.createBuffer({ size: QUERY_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -60,7 +54,7 @@ export class Queries {
   }
 
   /** The extent of the points of segments whose bit is set, or undefined when none is drawn. */
-  async bounds(drawn: Drawn, wanted: Uint32Array<ArrayBuffer>): Promise<WorldBox | undefined> {
+  async bounds(drawn: Drawn, wanted: Uint32Array<ArrayBuffer>): Promise<Bounds | undefined> {
     const device = this.device;
     const uniform = device.createBuffer({ size: QUERY_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const bits = device.createBuffer({
