@@ -20,6 +20,13 @@ impl CustomTags {
         self.label2.sort_by_key(|e| e.0);
     }
 
+    /// The value `segment` has in one of the sorted lists.
+    pub fn get<T>(list: &[(u32, T)], segment: u32) -> Option<&T> {
+        list.binary_search_by_key(&segment, |e| e.0)
+            .ok()
+            .map(|i| &list[i].1)
+    }
+
     pub fn is_empty(&self) -> bool {
         self.color.is_empty()
             && self.color2.is_empty()

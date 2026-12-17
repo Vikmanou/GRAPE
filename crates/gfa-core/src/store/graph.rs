@@ -71,9 +71,7 @@ impl Graph {
             b.segments.seq.fill(NO_SEQ);
         }
         let adjacency = Adjacency::build(b.segments.len(), &b.links);
-        let mut components = components::compute(&mut b.segments, &b.links);
-        components::describe(&mut components, &b.segments, &adjacency);
-        let stats = stats::compute(&b.segments, &adjacency, &components, b.links.len());
+        let (components, stats) = count(&mut b.segments, &b.links, &adjacency);
         let mut graph = Self {
             format,
             depth_tag: if format == Format::Fastg {
@@ -97,6 +95,11 @@ impl Graph {
         };
         graph.shrink();
         Ok(graph)
+    }
+
+    /// Components and stats again, after segments changed.
+    pub(crate) fn recount(&mut self) {
+        (self.components, self.stats) = count(&mut self.segments, &self.links, &self.adjacency);
     }
 
     /// Growth by doubling can leave half of each array unused.
@@ -147,4 +150,11 @@ impl Graph {
             sequence_bytes: self.packed.as_ref().map_or(0, Packed::heap_bytes),
         }
     }
+}
+
+fn count(segments: &mut Segments, links: &Links, adjacency: &Adjacency) -> (Components, Stats) {
+    let mut components = components::compute(segments, links);
+    components::describe(&mut components, segments, adjacency);
+    let stats = stats::compute(segments, adjacency, &components, links.len());
+    (components, stats)
 }

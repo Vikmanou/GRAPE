@@ -9,7 +9,7 @@
 //! the links whose two segments are both kept.
 
 use crate::store::graph::{DepthTag, Graph};
-use crate::store::link_bits;
+use crate::store::{CustomTags, link_bits};
 use crate::write::colour_names::BANDAGE_COLOUR_NAMES;
 use crate::write::fasta::{DEFAULT_DEPTH, format_g, integer};
 use std::cmp::Ordering;
@@ -73,28 +73,19 @@ pub fn write_segment(
 
 /// The LB, L2, CL and C2 fields a segment's line ends with, Bandage's `z` included.
 pub fn custom_fields(g: &Graph, segment: u32) -> Vec<u8> {
-    let find = |list: &[(u32, u32)]| {
-        list.binary_search_by_key(&segment, |e| e.0)
-            .ok()
-            .map(|i| list[i].1)
-    };
-    let label = |list: &[(u32, String)]| {
-        list.binary_search_by_key(&segment, |e| e.0)
-            .ok()
-            .map(|i| list[i].1.clone())
-    };
+    let find = |list| CustomTags::get(list, segment);
     let c = &g.custom;
     let mut out = String::new();
-    if let Some(l) = label(&c.label) {
+    if let Some(l) = find(&c.label) {
         out += &format!("\tLB:z:{l}");
     }
-    if let Some(l) = label(&c.label2) {
+    if let Some(l) = find(&c.label2) {
         out += &format!("\tL2:z:{l}");
     }
-    if let Some(color) = find(&c.color) {
+    if let Some(&color) = CustomTags::get(&c.color, segment) {
         out += &format!("\tCL:z:{}", colour_name(color));
     }
-    if let Some(color) = find(&c.color2) {
+    if let Some(&color) = CustomTags::get(&c.color2, segment) {
         out += &format!("\tC2:z:{}", colour_name(color));
     }
     out.into_bytes()

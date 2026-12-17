@@ -2,7 +2,6 @@
 //! ABySS writes them. Records match segments by name, the header's first
 //! word, and are read back from the file (plain) or packed (gzipped).
 
-use crate::analysis::{components, stats};
 use crate::store::graph::Graph;
 use crate::store::seg_flags;
 use crate::store::seq::{BaseCount, DEFAULT_BUDGET, Packed};
@@ -131,9 +130,7 @@ impl FastaIndexer {
             out.matched += 1;
         }
         g.packed = self.packed.filter(|p| !p.dropped);
-        g.components = components::compute(&mut g.segments, &g.links);
-        components::describe(&mut g.components, &g.segments, &g.adjacency);
-        g.stats = stats::compute(&g.segments, &g.adjacency, &g.components, g.links.len());
+        g.recount();
         out
     }
 }

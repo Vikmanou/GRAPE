@@ -4,7 +4,7 @@
 //! and `formatDepthForDisplay` (program/globals.cpp) in an English locale.
 
 use crate::store::graph::Graph;
-use crate::store::seg_flags;
+use crate::store::{CustomTags, seg_flags};
 
 /// Which lines a label shows, in Bandage's order.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -24,10 +24,10 @@ pub fn label_lines(g: &Graph, segment: u32, content: LabelContent) -> Vec<String
         let custom = &g.custom;
         // LB holds lines split by a literal backslash and n; Bandage splits
         // L2 on real newlines, which a GFA field cannot hold.
-        if let Some(lb) = find(&custom.label, segment) {
+        if let Some(lb) = CustomTags::get(&custom.label, segment) {
             lines.extend(lb.split("\\n").map(str::to_owned));
         }
-        if let Some(l2) = find(&custom.label2, segment) {
+        if let Some(l2) = CustomTags::get(&custom.label2, segment) {
             lines.push(l2.to_owned());
         }
     }
@@ -45,12 +45,6 @@ pub fn label_lines(g: &Graph, segment: u32, content: LabelContent) -> Vec<String
         lines.push(format_depth(depth));
     }
     lines
-}
-
-fn find(list: &[(u32, String)], segment: u32) -> Option<&str> {
-    list.binary_search_by_key(&segment, |e| e.0)
-        .ok()
-        .map(|k| list[k].1.as_str())
 }
 
 /// Per segment, the order labels are placed in (longest segment first, then
