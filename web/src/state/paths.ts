@@ -2,6 +2,7 @@ import { pathColor } from '../engine/style/colors';
 import { type PathList, REVERSE_STEP } from '../workers/protocol/graph';
 import { shownGraph } from './load';
 import type { Context } from './store';
+import { errorMessage } from '../workers/shared/rpc';
 
 export type PathsState =
   | { state: 'none' }
@@ -40,10 +41,6 @@ export interface PathStep {
 
 function segmentsOf(steps: Uint32Array): Uint32Array {
   return Uint32Array.from(steps, (step) => (step & ~REVERSE_STEP) >>> 0);
-}
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 export function createPathsSlice(ctx: Context): PathsSlice {
@@ -90,7 +87,7 @@ export function createPathsSlice(ctx: Context): PathsSlice {
     set({ highlightedPaths });
     if (highlightedPaths.length > 0 && get().displayOptions.color !== 'path') get().setColorMode('path');
     recolor(highlightedPaths).catch((error: unknown) => {
-      get().toast('The path could not be read', message(error));
+      get().toast('The path could not be read', errorMessage(error));
     });
   }
 
@@ -116,7 +113,7 @@ export function createPathsSlice(ctx: Context): PathsSlice {
           if (ticket === request) set({ paths: { state: 'ready', list } });
         },
         (error: unknown) => {
-          if (ticket === request) set({ paths: { state: 'failed', message: message(error) } });
+          if (ticket === request) set({ paths: { state: 'failed', message: errorMessage(error) } });
         },
       );
     },
@@ -141,7 +138,7 @@ export function createPathsSlice(ctx: Context): PathsSlice {
           ctx.bridge.send({ type: 'zoom-to-selection', follow: true });
         },
         (error: unknown) => {
-          get().toast('The path could not be read', message(error));
+          get().toast('The path could not be read', errorMessage(error));
         },
       );
     },
@@ -158,7 +155,7 @@ export function createPathsSlice(ctx: Context): PathsSlice {
           get().zoomToSelection();
         },
         (error: unknown) => {
-          get().toast('The path could not be read', message(error));
+          get().toast('The path could not be read', errorMessage(error));
         },
       );
     },

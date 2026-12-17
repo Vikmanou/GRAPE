@@ -1,6 +1,6 @@
 import type { Topology } from '../protocol/graph';
 import type { LayoutControl, LayoutLines, LayoutOptions, LayoutRequest, LayoutResponse } from '../protocol/layout';
-import { expect, RpcClient, type WithoutId, type WorkerMemory } from '../shared/rpc';
+import { expect, RpcClient, type WithoutId, type WorkerMemory, errorMessage } from '../shared/rpc';
 
 export type LayoutListener = (response: LayoutResponse) => void;
 
@@ -37,8 +37,7 @@ export class LayoutClient {
         listener(response);
       },
       (error: unknown) => {
-        if (this.rpc === rpc)
-          listener({ type: 'error', id: 0, message: String(error instanceof Error ? error.message : error) });
+        if (this.rpc === rpc) listener({ type: 'error', id: 0, message: errorMessage(error) });
       },
     );
   }
@@ -54,8 +53,7 @@ export class LayoutClient {
         { onUpdate: listener, transfer: [lines.points.buffer, lines.starts.buffer] },
       )
       .catch((error: unknown) => {
-        if (this.rpc === rpc)
-          listener({ type: 'error', id: 0, message: String(error instanceof Error ? error.message : error) });
+        if (this.rpc === rpc) listener({ type: 'error', id: 0, message: errorMessage(error) });
       });
   }
 

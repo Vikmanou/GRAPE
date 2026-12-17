@@ -1,6 +1,6 @@
 import { setBits } from './util/bits';
 import type { LinkFile } from '../workers/protocol/pack';
-import { WorkerTerminatedError } from '../workers/shared/rpc';
+import { WorkerTerminatedError, errorMessage } from '../workers/shared/rpc';
 import { isPackedFragment, packedFragment, packedPayload } from './share/codec';
 import { restoreShared, until } from './share/restore';
 import { parseShareState, type ShareState } from './share/state';
@@ -30,10 +30,6 @@ function clearFragment(): void {
   if (typeof history !== 'undefined') history.replaceState(null, '', `${location.pathname}${location.search}`);
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function createSharingSlice(ctx: Context): SharingSlice {
   const { get, set, services } = ctx;
   /** The FASTA a link carried, attached before its view is restored. */
@@ -46,7 +42,7 @@ export function createSharingSlice(ctx: Context): SharingSlice {
       payload = packedPayload(hash);
     } catch (error) {
       clearFragment();
-      get().toast('This share link cannot be opened', error instanceof Error ? error.message : String(error));
+      get().toast('This share link cannot be opened', errorMessage(error));
       return;
     }
     get().stopLayout();
@@ -64,7 +60,7 @@ export function createSharingSlice(ctx: Context): SharingSlice {
     } catch (error) {
       if (error instanceof WorkerTerminatedError || get().load !== unpacking) return;
       clearFragment();
-      set({ load: { state: 'failed', file: info, message: error instanceof Error ? error.message : String(error) } });
+      set({ load: { state: 'failed', file: info, message: errorMessage(error) } });
     }
   }
 
@@ -127,7 +123,7 @@ export function createSharingSlice(ctx: Context): SharingSlice {
       const fasta = pendingFasta;
       pendingFasta = undefined;
       restore(shared, fasta).catch((error: unknown) => {
-        get().toast('The shared view could not be restored', message(error));
+        get().toast('The shared view could not be restored', errorMessage(error));
       });
     },
 

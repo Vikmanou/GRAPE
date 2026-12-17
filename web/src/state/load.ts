@@ -1,5 +1,5 @@
 import type { FastaAttached, ParseResult } from '../workers/protocol/graph';
-import { WorkerTerminatedError } from '../workers/shared/rpc';
+import { WorkerTerminatedError, errorMessage } from '../workers/shared/rpc';
 import { EXAMPLES, fetchExample } from './examples';
 import { fetchFile, fileNameOf } from './fetchFile';
 import { type Fingerprint, headHash } from './share/fingerprint';
@@ -64,10 +64,6 @@ export function shownGraph(state: Pick<FileSlice, 'load'> & Pick<MergeSlice, 'me
   return state.load.state === 'loaded' ? (state.merged?.result ?? state.load.result) : undefined;
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function createFileSlice(ctx: Context): FileSlice {
   const { set, get, services } = ctx;
   let parsing: File | undefined;
@@ -85,7 +81,8 @@ export function createFileSlice(ctx: Context): FileSlice {
           set({ core: { state: 'ready', version: coreVersion, roundTripMs } });
         },
         (error: unknown) => {
-          if (!(error instanceof WorkerTerminatedError)) set({ core: { state: 'error', message: message(error) } });
+          if (!(error instanceof WorkerTerminatedError))
+            set({ core: { state: 'error', message: errorMessage(error) } });
         },
       );
     },
@@ -98,7 +95,7 @@ export function createFileSlice(ctx: Context): FileSlice {
           get().open(file);
         },
         (error: unknown) => {
-          get().toast(`Could not load the ${example.title} example`, message(error));
+          get().toast(`Could not load the ${example.title} example`, errorMessage(error));
         },
       );
     },
@@ -140,7 +137,7 @@ export function createFileSlice(ctx: Context): FileSlice {
         (error: unknown) => {
           if (downloading !== controller) return;
           downloading = undefined;
-          set({ load: { state: 'failed', file: info, message: message(error) } });
+          set({ load: { state: 'failed', file: info, message: errorMessage(error) } });
         },
       );
     },
@@ -187,7 +184,7 @@ export function createFileSlice(ctx: Context): FileSlice {
                 if (shared) get().applyShare();
               },
               (error: unknown) => {
-                get().toast('This file cannot be shared by link', message(error));
+                get().toast('This file cannot be shared by link', errorMessage(error));
                 if (shared && get().load === loaded) get().restartLayout();
               },
             );
@@ -202,7 +199,7 @@ export function createFileSlice(ctx: Context): FileSlice {
               );
             }
             services.sequence.load(sequences).catch((error: unknown) => {
-              get().toast('Sequences could not be loaded', message(error));
+              get().toast('Sequences could not be loaded', errorMessage(error));
             });
             // A shared view waits for the file's hash, to lay it out from the link's seed.
             if (!shared) get().restartLayout();
@@ -210,7 +207,7 @@ export function createFileSlice(ctx: Context): FileSlice {
           (error: unknown) => {
             if (error instanceof WorkerTerminatedError || parsing !== file) return;
             parsing = undefined;
-            set({ load: { state: 'failed', file: info, message: message(error) } });
+            set({ load: { state: 'failed', file: info, message: errorMessage(error) } });
           },
         );
     },
@@ -243,7 +240,7 @@ export function createFileSlice(ctx: Context): FileSlice {
         })
         .catch((error: unknown) => {
           if (error instanceof WorkerTerminatedError) return;
-          set({ sequenceFile: { state: 'failed', name, message: message(error) } });
+          set({ sequenceFile: { state: 'failed', name, message: errorMessage(error) } });
         });
     },
 

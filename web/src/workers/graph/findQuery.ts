@@ -1,3 +1,5 @@
+import { errorMessage } from '../shared/rpc';
+
 export type FindQuery = { kind: 'names'; names: string[] } | { kind: 'regex'; source: string };
 
 /**
@@ -18,7 +20,7 @@ export function compileFindRegex(source: string): RegExp {
   try {
     return new RegExp(source, 'u');
   } catch (error) {
-    throw new Error(`Not a valid regular expression: ${error instanceof Error ? error.message : String(error)}`, {
+    throw new Error(`Not a valid regular expression: ${errorMessage(error)}`, {
       cause: error,
     });
   }

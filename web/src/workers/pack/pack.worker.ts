@@ -9,6 +9,7 @@ import { plain } from '../shared/plain';
 import type { LinkFile, PackRequest, PackResponse } from '../protocol/pack';
 import { base64url, fromBase64url } from '../shared/base64url';
 import { joinParts, type Part, splitParts } from './payload';
+import { errorMessage } from '../shared/rpc';
 
 const ready = init({ module_or_path: wasmUrl });
 /** gfa-core's `MAX_UNPACKED`: past it the recipient could not open the link anyway. */
@@ -99,6 +100,6 @@ async function handle(request: PackRequest): Promise<void> {
 self.addEventListener('message', (event: MessageEvent<PackRequest>) => {
   const request = event.data;
   handle(request).catch((error: unknown) => {
-    post({ type: 'error', id: request.id, message: error instanceof Error ? error.message : String(error) });
+    post({ type: 'error', id: request.id, message: errorMessage(error) });
   });
 });

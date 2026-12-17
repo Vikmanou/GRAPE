@@ -1,5 +1,6 @@
 import { parseFindQuery } from '../workers/graph/findQuery';
 import type { Context } from './store';
+import { errorMessage } from '../workers/shared/rpc';
 
 export type FindResult =
   | { state: 'idle' }
@@ -33,7 +34,7 @@ export function createFindSlice(ctx: Context): FindSlice {
         },
         (error: unknown) => {
           if (ticket !== request) return;
-          set({ findResult: { state: 'failed', message: error instanceof Error ? error.message : String(error) } });
+          set({ findResult: { state: 'failed', message: errorMessage(error) } });
         },
       );
     },

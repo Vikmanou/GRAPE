@@ -1,6 +1,7 @@
 import type { Filter } from '../engine/core/Visibility';
 import { shownGraph } from './load';
 import type { Context } from './store';
+import { errorMessage } from '../workers/shared/rpc';
 
 export interface Filters {
   /** Steps from the selection when the filter was turned on, and the most steps shown. */
@@ -35,10 +36,6 @@ export interface FilterSlice {
   clearFilters: () => void;
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function createFilterSlice(ctx: Context): FilterSlice {
   const { set, get, services } = ctx;
   let request = 0;
@@ -70,7 +67,7 @@ export function createFilterSlice(ctx: Context): FilterSlice {
           if (ticket === request) apply({ ...get().filters, neighbourhood: { distances, steps } });
         },
         (error: unknown) => {
-          get().toast('The neighbourhood could not be found', message(error));
+          get().toast('The neighbourhood could not be found', errorMessage(error));
         },
       );
     },

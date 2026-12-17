@@ -1,6 +1,7 @@
 import { DEFAULT_LABEL_OPTIONS, type LabelOptions } from '../engine/text/Labels';
 import type { LabelContent } from '../workers/protocol/graph';
 import type { Context } from './store';
+import { errorMessage } from '../workers/shared/rpc';
 
 export interface LabelSettings extends LabelOptions {
   show: boolean;
@@ -57,7 +58,7 @@ export function createLabelSlice(ctx: Context): LabelSlice {
           if (current === generation) ctx.bridge.send({ type: 'set-label-sizes', generation: current, sizes });
         },
         (error: unknown) => {
-          get().toast('Labels could not be made', error instanceof Error ? error.message : String(error));
+          get().toast('Labels could not be made', errorMessage(error));
         },
       );
     },

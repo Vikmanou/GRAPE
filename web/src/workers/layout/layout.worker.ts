@@ -13,6 +13,7 @@ import type {
 import { plain } from '../shared/plain';
 import { CpuRun, gridBuffers, takeGrid } from './cpuRun';
 import { iterationsFor } from './quality';
+import { errorMessage } from '../shared/rpc';
 
 const ready = init({ module_or_path: wasmUrl });
 
@@ -155,6 +156,6 @@ async function handle(request: LayoutRequest): Promise<void> {
 self.addEventListener('message', (event: MessageEvent<LayoutRequest>) => {
   const request = event.data;
   handle(request).catch((error: unknown) => {
-    post({ type: 'error', id: request.id, message: error instanceof Error ? error.message : String(error) });
+    post({ type: 'error', id: request.id, message: errorMessage(error) });
   });
 });

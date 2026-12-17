@@ -3,6 +3,7 @@ import type { BackendKind } from '../engine/core/detect';
 import type { Theme } from '../engine/style/palette';
 import type { Context } from './store';
 import { resolveTheme, type ThemeChoice } from './theme';
+import { errorMessage } from '../workers/shared/rpc';
 
 export type FindMode = 'name' | 'sequence';
 export type SidebarTab = 'overview' | 'display' | 'find' | 'paths';
@@ -130,7 +131,7 @@ export function createShellSlice(ctx: Context): ShellSlice {
       try {
         if (await ctx.bridge.attach(host)) get().restartLayout();
       } catch (error) {
-        set({ engineError: error instanceof Error ? error.message : String(error) });
+        set({ engineError: errorMessage(error) });
       }
     },
 

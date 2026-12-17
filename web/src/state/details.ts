@@ -2,6 +2,7 @@ import type { SegmentInfo, SelectionSummary } from '../workers/protocol/graph';
 import type { Preview } from '../workers/sequence/SequenceClient';
 import { setBits } from './util/bits';
 import type { Context } from './store';
+import { errorMessage } from '../workers/shared/rpc';
 
 /** Bases shown at each end of a sequence and of a raw line. */
 const PREVIEW_BASES = 100;
@@ -37,10 +38,6 @@ export interface DetailsSlice {
   selectedFasta: () => Promise<Blob>;
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function createDetailsSlice(ctx: Context): DetailsSlice {
   const { set, get, services } = ctx;
   let request = 0;
@@ -72,7 +69,7 @@ export function createDetailsSlice(ctx: Context): DetailsSlice {
             settle({ state: 'many', summary, names });
           },
           (error: unknown) => {
-            settle({ state: 'failed', message: message(error) });
+            settle({ state: 'failed', message: errorMessage(error) });
           },
         );
         return;
@@ -82,7 +79,7 @@ export function createDetailsSlice(ctx: Context): DetailsSlice {
         services.sequence.rawLine(single),
       ]).then(
         ([preview, rawLine]) => ({ preview, rawLine, sequenceError: undefined }),
-        (error: unknown) => ({ preview: undefined, rawLine: undefined, sequenceError: message(error) }),
+        (error: unknown) => ({ preview: undefined, rawLine: undefined, sequenceError: errorMessage(error) }),
       );
       Promise.all([services.graph.info(single), sequences]).then(
         ([info, read]) => {
@@ -93,7 +90,7 @@ export function createDetailsSlice(ctx: Context): DetailsSlice {
           settle({ state: 'segment', info, ...read });
         },
         (error: unknown) => {
-          settle({ state: 'failed', message: message(error) });
+          settle({ state: 'failed', message: errorMessage(error) });
         },
       );
     },

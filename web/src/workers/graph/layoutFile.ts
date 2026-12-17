@@ -6,6 +6,7 @@
 // lacks, with BandageNG's messages.
 
 import type { LayoutLines } from '../protocol/layout';
+import { errorMessage } from '../shared/rpc';
 
 export type LayoutFormat = 'layout' | 'tsv';
 
@@ -66,7 +67,7 @@ export function readLayout(text: string, index: Map<string, number>, segments: n
   try {
     parsed = JSON.parse(text);
   } catch (error) {
-    throw new Error(`This is not a layout file: ${error instanceof Error ? error.message : String(error)}`, {
+    throw new Error(`This is not a layout file: ${errorMessage(error)}`, {
       cause: error,
     });
   }

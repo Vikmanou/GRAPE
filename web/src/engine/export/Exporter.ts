@@ -6,6 +6,7 @@ import type { Camera } from '../core/camera';
 import type { Hidden } from '../core/Visibility';
 import { viewToPng } from './png';
 import { type SvgLabels, viewToSvg } from './svg';
+import { errorMessage } from '../../workers/shared/rpc';
 
 export type ExportCommand = Extract<EngineCommand, { type: 'export-png' | 'export-svg' }>;
 
@@ -75,7 +76,7 @@ export class Exporter {
     try {
       result = { blob: await make() };
     } catch (error) {
-      result = { error: error instanceof Error ? error.message : String(error) };
+      result = { error: errorMessage(error) };
     }
     this.emit({ type: 'exported', result });
     this.redraw();

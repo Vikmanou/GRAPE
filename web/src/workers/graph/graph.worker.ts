@@ -9,6 +9,7 @@ import { exportRecords, find, segmentInfo, summary } from './queries';
 import { describe, gfaRecords, resultTransfers, sequenceSource } from './results';
 import { readLayout, writeLayout } from './layoutFile';
 import { type Compression, detectCompression, readFile } from './readFile';
+import { errorMessage } from '../shared/rpc';
 
 const PROGRESS_INTERVAL_MS = 50;
 /** Pieces small enough that progress can be posted between them. */
@@ -254,7 +255,7 @@ async function handle(request: GraphRequest): Promise<void> {
       }
     }
   } catch (error) {
-    post({ type: 'error', id: request.id, message: error instanceof Error ? error.message : String(error) });
+    post({ type: 'error', id: request.id, message: errorMessage(error) });
   }
 }
 

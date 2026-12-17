@@ -3,6 +3,7 @@ import type { LayoutLines, LayoutOptions, LayoutResponse } from '../workers/prot
 import { shownGraph } from './load';
 import type { Context } from './store';
 import { exposeSettledLayout } from './testHooks';
+import { errorMessage } from '../workers/shared/rpc';
 
 const DEFAULT_OPTIONS: LayoutOptions = { seed: 1, quality: 'balanced' };
 
@@ -206,7 +207,7 @@ export function createLayoutSlice(ctx: Context): LayoutSlice {
           if (get().load === load) get().restartLayout(lines);
         },
         (error: unknown) => {
-          get().toast('This layout cannot be opened', error instanceof Error ? error.message : String(error));
+          get().toast('This layout cannot be opened', errorMessage(error));
         },
       );
     },

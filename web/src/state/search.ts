@@ -1,7 +1,7 @@
 import type { HitBands } from '../engine/core/Bands';
 import { pathColor } from '../engine/style/colors';
 import { HIT_WORDS, type IndexInfo, PART_WORDS, type SearchResults } from '../workers/protocol/sequence';
-import { SearchCancelledError } from '../workers/shared/rpc';
+import { SearchCancelledError, errorMessage } from '../workers/shared/rpc';
 import { shownGraph } from './load';
 import type { Context } from './store';
 
@@ -61,10 +61,6 @@ export interface SearchSlice {
   clearSearch: () => void;
   /** Selects the hit's segments and frames them. */
   zoomToHit: (hit: number) => void;
-}
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /** Each hit's first part, then the end of the last. */
@@ -219,7 +215,7 @@ export function createSearchSlice(ctx: Context): SearchSlice {
       drawHits();
       run(ticket, queries).catch((error: unknown) => {
         if (ticket !== request || error instanceof SearchCancelledError) return;
-        set({ searchRun: { state: 'failed', message: message(error) } });
+        set({ searchRun: { state: 'failed', message: errorMessage(error) } });
       });
     },
 
@@ -227,7 +223,7 @@ export function createSearchSlice(ctx: Context): SearchSlice {
       request++;
       set({ searchRun: { state: 'idle' } });
       services.sequence.cancelSearch().catch((error: unknown) => {
-        get().toast('The search could not be cancelled', message(error));
+        get().toast('The search could not be cancelled', errorMessage(error));
       });
     },
 

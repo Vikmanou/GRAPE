@@ -3,6 +3,7 @@ import { FIREFOX_LINK_CHARS } from '../../state/sharing';
 import { useApp } from '../../state/store';
 import { copyText } from '../lib/files';
 import { formatCount } from '../lib/format';
+import { errorMessage } from '../../workers/shared/rpc';
 
 type Packing =
   | { state: 'idle' }
@@ -36,7 +37,7 @@ export function PackedLink({ ready }: { ready: boolean }) {
         else setPacking({ state: 'ready', link: made.link, copied: undefined });
       },
       (error: unknown) => {
-        setPacking({ state: 'failed', message: error instanceof Error ? error.message : String(error) });
+        setPacking({ state: 'failed', message: errorMessage(error) });
       },
     );
   };

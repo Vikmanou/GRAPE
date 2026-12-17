@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { ExportScope } from '../../state/export';
 import { useApp } from '../../state/store';
 import { download, fileStem } from '../lib/files';
+import { errorMessage } from '../../workers/shared/rpc';
 
 interface Item {
   id: string;
@@ -153,7 +154,7 @@ export function ExportMenu() {
         else download(blob, `${stem}${item.suffix}`);
       })
       .catch((error: unknown) => {
-        toast('The file could not be saved', error instanceof Error ? error.message : String(error));
+        toast('The file could not be saved', errorMessage(error));
       })
       .finally(() => {
         setBusy(false);

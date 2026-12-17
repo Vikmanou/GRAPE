@@ -1,5 +1,6 @@
 import type { ParseResult } from '../workers/protocol/graph';
 import type { Context } from './store';
+import { errorMessage } from '../workers/shared/rpc';
 
 export interface MergeSlice {
   /** The graph with its simple chains merged, while it is shown. */
@@ -11,10 +12,6 @@ export interface MergeSlice {
   setMerged: (on: boolean) => void;
   /** The shown graph as Bandage saves a GFA. */
   shownGfa: () => Promise<Blob>;
-}
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 export function createMergeSlice(ctx: Context): MergeSlice {
@@ -44,7 +41,7 @@ export function createMergeSlice(ctx: Context): MergeSlice {
         .catch((error: unknown) => {
           if (ticket !== request) return;
           set({ merging: false, mergeOn: get().merged !== undefined });
-          get().toast('Chains could not be merged', message(error));
+          get().toast('Chains could not be merged', errorMessage(error));
         });
     },
 

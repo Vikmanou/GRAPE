@@ -13,6 +13,10 @@ export interface ErrorResponse {
   message: string;
 }
 
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 /** What a worker holds, answering a `memory` request. */
 export interface WorkerMemory {
   /** The WASM instance's linear memory, which never shrinks. */

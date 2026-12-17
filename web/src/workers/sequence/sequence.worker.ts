@@ -20,6 +20,7 @@ import type {
 import { Chained } from './Chained';
 import { type HeldSource, Sequences } from './Sequences';
 import { Searching } from './searching';
+import { errorMessage } from '../shared/rpc';
 
 const ready = init({ module_or_path: wasmUrl });
 const encoder = new TextEncoder();
@@ -165,6 +166,6 @@ async function handle(request: SequenceRequest): Promise<void> {
 self.addEventListener('message', (event: MessageEvent<SequenceRequest>) => {
   const request = event.data;
   handle(request).catch((error: unknown) => {
-    post({ type: 'error', id: request.id, message: error instanceof Error ? error.message : String(error) });
+    post({ type: 'error', id: request.id, message: errorMessage(error) });
   });
 });

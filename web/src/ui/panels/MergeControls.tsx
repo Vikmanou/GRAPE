@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../../state/store';
 import { download, fileStem } from '../lib/files';
 import { formatCount } from '../lib/format';
+import { errorMessage } from '../../workers/shared/rpc';
 
 export function MergeControls() {
   const merged = useApp((s) => s.merged);
@@ -19,7 +20,7 @@ export function MergeControls() {
         download(blob, `${fileStem(file)}.merged.gfa`);
       })
       .catch((error: unknown) => {
-        toast('The GFA could not be saved', error instanceof Error ? error.message : String(error));
+        toast('The GFA could not be saved', errorMessage(error));
       })
       .finally(() => {
         setSaving(false);

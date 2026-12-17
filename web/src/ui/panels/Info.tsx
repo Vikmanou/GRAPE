@@ -5,6 +5,7 @@ import { Disclosure } from '../controls/Disclosure';
 import { SHEET_QUERY, useMedia } from '../lib/useMedia';
 import { sheetKeys, sidebarControl } from '../lib/useSheetFocus';
 import { SegmentDetails } from './SegmentDetails';
+import { errorMessage } from '../../workers/shared/rpc';
 
 /** Bandage's default name for saved sequences (ui/mainwindow.cpp, `saveSelectedSequencesToFile`). */
 const FASTA_NAME = 'selected_sequences.fasta';
@@ -38,7 +39,7 @@ export function Info() {
   );
   if (selection.count === 0 || !open) return heard;
   const failed = (what: string) => (error: unknown) => {
-    toast(`Could not ${what}`, error instanceof Error ? error.message : String(error));
+    toast(`Could not ${what}`, errorMessage(error));
   };
   return (
     <>

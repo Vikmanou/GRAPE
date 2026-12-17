@@ -1,4 +1,5 @@
 export const CHUNK_BYTES = 4 * 1024 * 1024;
+import { errorMessage } from '../shared/rpc';
 
 /** BGZF blocks inflated at once, to overlap the per-stream setup cost. */
 const BGZF_IN_FLIGHT = 8;
@@ -71,7 +72,7 @@ async function readGzip(file: Blob, sink: (chunk: Uint8Array) => void, onProgres
   const reader = file.stream().pipeThrough(counter).pipeThrough(gunzip()).getReader();
   for (;;) {
     const { done, value } = await reader.read().catch((error: unknown) => {
-      const detail = error instanceof Error ? error.message : String(error);
+      const detail = errorMessage(error);
       throw new Error(
         `Could not decompress the file (${detail}). If it was made by joining several gzip files, decompress it first.`,
         { cause: error },
