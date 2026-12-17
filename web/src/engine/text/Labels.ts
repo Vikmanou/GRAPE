@@ -1,3 +1,4 @@
+import { sameView } from '../core/idView';
 import type { EngineEvent } from '../commands';
 import type { Backend, View } from '../core/backend';
 import { RIBBON_WIDTH } from '../style/widths';
@@ -91,12 +92,7 @@ export class Labels {
   /** After each draw: placement follows the view and the positions, not redraws of the labels themselves. */
   drawn(view: View, moved: boolean, now: number): void {
     const last = this.view;
-    const same =
-      last?.centerX === view.centerX &&
-      last.centerY === view.centerY &&
-      last.zoom === view.zoom &&
-      last.width === view.width &&
-      last.height === view.height;
+    const same = sameView(last, view);
     this.view = view;
     if (moved || !same) this.changed(now);
   }

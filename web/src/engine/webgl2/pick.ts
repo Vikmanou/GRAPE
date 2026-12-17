@@ -1,18 +1,7 @@
 import type { DrawnView } from '../style/uniforms';
-import { idTexel, idView } from '../core/idView';
+import { idTexel, idView, sameView, segmentOfId } from '../core/idView';
 import type { Renderer } from './renderer';
 import { signalled } from './capture';
-
-function sameView(a: DrawnView | undefined, b: DrawnView): boolean {
-  return (
-    a !== undefined &&
-    a.centerX === b.centerX &&
-    a.centerY === b.centerY &&
-    a.zoom === b.zoom &&
-    a.width === b.width &&
-    a.height === b.height
-  );
-}
 
 interface Pending {
   x: number;
@@ -42,8 +31,9 @@ export class Picker {
   pick(renderer: Renderer, view: DrawnView, x: number, y: number): Promise<number | undefined> {
     const gl = this.gl;
     const ids = idView(view);
-    const [tx, ty] = idTexel(x, y);
-    if (tx < 0 || ty < 0 || tx >= ids.width || ty >= ids.height) return Promise.resolve(undefined);
+    const texel = idTexel(ids, x, y);
+    if (!texel) return Promise.resolve(undefined);
+    const [tx, ty] = texel;
     if (!sameView(this.drawnFor, view) || this.size.width !== ids.width || this.size.height !== ids.height) {
       // Picks waiting on the old ids read them before they are redrawn.
       this.flush();
@@ -101,7 +91,7 @@ export class Picker {
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
       for (const p of picks) {
         const id = texels[((p.y - rect.y0) * rect.width + (p.x - rect.x0)) * 4] ?? 0;
-        p.resolve(id === 0 ? undefined : id - 1);
+        p.resolve(segmentOfId(id));
       }
     } catch {
       for (const p of picks) p.resolve(undefined);

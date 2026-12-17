@@ -1,4 +1,4 @@
-import { idTexel, idView } from '../core/idView';
+import { idTexel, idView, sameView, segmentOfId } from '../core/idView';
 import { ID_FORMAT, type Renderer, type View } from './renderer';
 
 /** `copyTextureToBuffer` rows must be multiples of 256 bytes (WebGPU spec, GPUImageCopyBuffer). */
@@ -31,8 +31,9 @@ export class Picker {
    */
   encode(encoder: GPUCommandEncoder, renderer: Renderer, view: View, x: number, y: number, target: GPUBuffer): boolean {
     const ids = idView(view);
-    const [tx, ty] = idTexel(x, y);
-    if (tx < 0 || ty < 0 || tx >= ids.width || ty >= ids.height) return false;
+    const texel = idTexel(ids, x, y);
+    if (!texel) return false;
+    const [tx, ty] = texel;
     const texture = this.ensure(ids.width, ids.height);
     if (this.stale(view)) {
       const pass = encoder.beginRenderPass({
@@ -67,7 +68,7 @@ export class Picker {
     try {
       await staging.mapAsync(GPUMapMode.READ);
       const id = new Uint32Array(staging.getMappedRange())[0] ?? 0;
-      return id === 0 ? undefined : id - 1;
+      return segmentOfId(id);
     } finally {
       staging.destroy();
     }
@@ -91,15 +92,4 @@ export class Picker {
     });
     return this.texture;
   }
-}
-
-function sameView(a: View | undefined, b: View): boolean {
-  return (
-    a !== undefined &&
-    a.centerX === b.centerX &&
-    a.centerY === b.centerY &&
-    a.zoom === b.zoom &&
-    a.width === b.width &&
-    a.height === b.height
-  );
 }
