@@ -1,6 +1,6 @@
 //! Questions the info panel, find and export ask about loaded segments.
 
-use crate::analysis::stats::nx;
+use crate::analysis::stats::{WeightedMean, nx};
 use crate::store::bits;
 use crate::store::csr::end;
 use crate::store::graph::Graph;
@@ -94,8 +94,7 @@ pub struct SelectionSummary {
 
 pub fn selection_summary(g: &Graph, bits: &[u32]) -> SelectionSummary {
     let (mut count, mut total_length) = (0, 0);
-    let (mut depth_sum, mut depth_weight) = (0.0f64, 0.0f64);
-    let (mut gc_sum, mut gc_weight) = (0.0f64, 0.0f64);
+    let (mut mean_depth, mut mean_gc) = (WeightedMean::default(), WeightedMean::default());
     let mut lengths = Vec::new();
     for id in bits::ones(bits).filter(|&id| (id as usize) < g.segments.len()) {
         let i = id as usize;
@@ -103,32 +102,16 @@ pub fn selection_summary(g: &Graph, bits: &[u32]) -> SelectionSummary {
         count += 1;
         total_length += u64::from(length);
         lengths.push(length);
-        let gc = f64::from(g.segments.gc[i]);
-        if !gc.is_nan() {
-            gc_sum += gc * f64::from(length);
-            gc_weight += f64::from(length);
-        }
-        let depth = g.segments.depth[i];
-        if !depth.is_nan() {
-            depth_sum += depth * f64::from(length);
-            depth_weight += f64::from(length);
-        }
+        mean_gc.add(f64::from(g.segments.gc[i]), f64::from(length));
+        mean_depth.add(g.segments.depth[i], f64::from(length));
     }
     lengths.sort_unstable_by(|a, b| b.cmp(a));
     SelectionSummary {
         count,
         total_length,
         n50: nx(&lengths, total_length, 1, 2),
-        gc: if gc_weight > 0.0 {
-            gc_sum / gc_weight
-        } else {
-            f64::NAN
-        },
-        mean_depth: if depth_weight > 0.0 {
-            depth_sum / depth_weight
-        } else {
-            f64::NAN
-        },
+        gc: mean_gc.get(),
+        mean_depth: mean_depth.get(),
     }
 }
 

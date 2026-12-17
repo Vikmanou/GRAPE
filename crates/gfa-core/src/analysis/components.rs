@@ -1,3 +1,4 @@
+use crate::analysis::stats::WeightedMean;
 use crate::store::csr::{Adjacency, end};
 use crate::store::{Links, Segments};
 
@@ -92,28 +93,19 @@ pub(crate) fn compute(segments: &mut Segments, links: &Links) -> Components {
 
 pub(crate) fn describe(components: &mut Components, segments: &Segments, adjacency: &Adjacency) {
     let n = components.len();
-    let mut depth_sum = vec![0.0f64; n];
-    let mut depth_weight = vec![0.0f64; n];
+    let mut depth = vec![WeightedMean::default(); n];
     let mut circular = vec![true; n];
     for s in 0..segments.len() {
         let c = segments.component[s] as usize;
         let length = f64::from(segments.length[s]);
-        let depth = segments.depth[s];
-        if !depth.is_nan() {
-            depth_sum[c] += depth * length;
-            depth_weight[c] += length;
-        }
+        depth[c].add(segments.depth[s], length);
         for right in [false, true] {
             if !one_link_elsewhere(adjacency, end(s as u32, right)) {
                 circular[c] = false;
             }
         }
     }
-    components.mean_depth = depth_sum
-        .iter()
-        .zip(&depth_weight)
-        .map(|(&sum, &w)| if w > 0.0 { sum / w } else { f64::NAN })
-        .collect();
+    components.mean_depth = depth.into_iter().map(WeightedMean::get).collect();
     components.circular = circular;
 }
 

@@ -6,6 +6,7 @@
 //! without its closing link.
 
 use crate::analysis::chains::{self, is_reverse, segment_of, step};
+use crate::analysis::stats::WeightedMean;
 use crate::parse::builder::Builder;
 use crate::parse::fields::{Cigar, Overlap};
 use crate::parse::warnings::FatalError;
@@ -121,28 +122,20 @@ pub fn merge(g: &Graph) -> Result<Merged, FatalError> {
 
 fn fill_segment(b: &mut Builder, g: &Graph, id: u32, group: &[u32], trims: &[u32]) {
     let s = &g.segments;
-    let (mut length, mut depth_sum, mut depth_weight) = (0u64, 0.0f64, 0.0f64);
+    let (mut length, mut depth) = (0u64, WeightedMean::default());
     let (mut gc_sum, mut with_seq) = (0.0f64, true);
     for (&st, &trim) in group.iter().zip(trims) {
         let i = segment_of(st) as usize;
         let kept = u64::from(s.length[i] - trim);
         length += kept;
-        let depth = s.depth[i];
-        if !depth.is_nan() {
-            depth_sum += depth * f64::from(s.length[i]);
-            depth_weight += f64::from(s.length[i]);
-        }
+        depth.add(s.depth[i], f64::from(s.length[i]));
         gc_sum += f64::from(s.gc[i]) * kept as f64;
         with_seq &= s.flags[i] & seg_flags::HAS_SEQ != 0;
     }
     let i = id as usize;
     let out = &mut b.segments;
     out.length[i] = u32::try_from(length).unwrap_or(u32::MAX);
-    out.depth[i] = if depth_weight > 0.0 {
-        depth_sum / depth_weight
-    } else {
-        f64::NAN
-    };
+    out.depth[i] = depth.get();
     out.gc[i] = if length > 0 {
         (gc_sum / length as f64) as f32
     } else {

@@ -6,6 +6,30 @@ use crate::analysis::components::Components;
 use crate::store::csr::{Adjacency, end};
 use crate::store::{Segments, seg_flags};
 
+/// A length-weighted mean that skips unknown (NaN) values; NaN when nothing was added.
+#[derive(Debug, Default, Clone, Copy)]
+pub(crate) struct WeightedMean {
+    sum: f64,
+    weight: f64,
+}
+
+impl WeightedMean {
+    pub(crate) fn add(&mut self, value: f64, weight: f64) {
+        if !value.is_nan() {
+            self.sum += value * weight;
+            self.weight += weight;
+        }
+    }
+
+    pub(crate) fn get(self) -> f64 {
+        if self.weight > 0.0 {
+            self.sum / self.weight
+        } else {
+            f64::NAN
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Stats {
     pub segments: u64,
@@ -52,8 +76,7 @@ pub(crate) fn compute(
     let mut lengths = Vec::with_capacity(segments.len());
     let mut depths = Vec::new();
     let (mut gc_min, mut gc_max) = (f64::INFINITY, f64::NEG_INFINITY);
-    let (mut depth_sum, mut depth_weight) = (0.0f64, 0.0f64);
-    let (mut gc_sum, mut gc_weight) = (0.0f64, 0.0f64);
+    let (mut mean_depth, mut mean_gc) = (WeightedMean::default(), WeightedMean::default());
     for i in 0..segments.len() {
         if segments.flags[i] & seg_flags::DEFINED == 0 {
             s.undefined += 1;
@@ -70,28 +93,18 @@ pub(crate) fn compute(
         let depth = segments.depth[i];
         if !depth.is_nan() {
             depths.push(depth);
-            depth_sum += depth * w;
-            depth_weight += w;
+            mean_depth.add(depth, w);
         }
         let gc = f64::from(segments.gc[i]);
         if !gc.is_nan() {
             gc_min = gc_min.min(gc);
             gc_max = gc_max.max(gc);
-            gc_sum += gc * w;
-            gc_weight += w;
+            mean_gc.add(gc, w);
         }
     }
     s.segments = lengths.len() as u64;
-    s.mean_depth = if depth_weight > 0.0 {
-        depth_sum / depth_weight
-    } else {
-        f64::NAN
-    };
-    s.gc = if gc_weight > 0.0 {
-        gc_sum / gc_weight
-    } else {
-        f64::NAN
-    };
+    s.mean_depth = mean_depth.get();
+    s.gc = mean_gc.get();
 
     (s.gc_min, s.gc_max) = if gc_min <= gc_max {
         (gc_min, gc_max)
