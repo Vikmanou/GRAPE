@@ -1,6 +1,6 @@
 import type { SegmentInfo, SelectionSummary } from '../workers/protocol/graph';
 import type { Preview } from '../workers/sequence/SequenceClient';
-import { setBits } from './util/bits';
+import { setBits } from '../engine/core/bits';
 import type { Context } from './store';
 import { errorMessage } from '../workers/shared/rpc';
 

@@ -1,3 +1,4 @@
+import { eachBit, setBit } from '../core/bits';
 import type { CellLists, PositionGrid } from '../../workers/protocol/layout';
 import type { Bounds } from '../core/camera';
 
@@ -163,7 +164,7 @@ export function selectBox(
     const at = (k: number) => g.positions[p + k] ?? 0;
     if (segmentToBox(at(0), at(1), at(2), at(3), box) <= half) {
       const segment = g.pieces[piece * 2 + 1] ?? 0;
-      hits[segment >>> 5] = (hits[segment >>> 5] ?? 0) | (1 << (segment & 31));
+      setBit(hits, segment);
     }
   }
   return hits;
@@ -190,17 +191,4 @@ export function boundsOfSegments(
     }
   });
   return b.minX <= b.maxX ? b : undefined;
-}
-
-/** Calls `f` for each set bit below `limit`, in order. */
-export function eachBit(bits: Uint32Array, limit: number, f: (index: number) => void): void {
-  for (let word = 0; word < bits.length; word++) {
-    let w = bits[word] ?? 0;
-    while (w !== 0) {
-      const low = w & -w;
-      const index = word * 32 + 31 - Math.clz32(low);
-      w ^= low;
-      if (index < limit) f(index);
-    }
-  }
 }

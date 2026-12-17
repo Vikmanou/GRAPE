@@ -1,3 +1,5 @@
+import { clearTail, eachBit, hasBit } from './bits';
+
 /** One bit per segment; the engine owns the selection and mirrors it to the store. */
 export class Selection {
   private bits = new Uint32Array(0);
@@ -22,14 +24,13 @@ export class Selection {
   /** The one selected segment, if exactly one is. */
   get single(): number | undefined {
     if (this.size !== 1) return undefined;
-    for (const [w, word] of this.bits.entries()) {
-      if (word !== 0) return w * 32 + (31 - Math.clz32(word & -word));
-    }
-    return undefined;
+    let found: number | undefined;
+    eachBit(this.bits, this.limit, (s) => (found ??= s));
+    return found;
   }
 
   has(segment: number): boolean {
-    return ((this.bits[segment >>> 5] ?? 0) >>> (segment & 31)) & 1 ? true : false;
+    return hasBit(this.bits, segment);
   }
 
   replace(segments: Iterable<number>): void {
@@ -59,8 +60,7 @@ export class Selection {
 
   invert(): void {
     for (let w = 0; w < this.bits.length; w++) this.bits[w] = ~(this.bits[w] ?? 0);
-    const tail = this.limit & 31;
-    if (tail) this.bits[this.bits.length - 1] = (this.bits[this.bits.length - 1] ?? 0) & ((1 << tail) - 1);
+    clearTail(this.bits, this.limit);
     this.size = this.limit - this.size;
   }
 

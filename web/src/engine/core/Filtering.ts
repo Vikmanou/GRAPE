@@ -1,3 +1,4 @@
+import { bitWords, clearTail } from './bits';
 import type { Labels } from '../text/Labels';
 import type { Backend } from './backend';
 import { type Filter, type FilterData, filtering, type Hidden, hiddenBy, NO_FILTER, withoutHidden } from './Visibility';
@@ -41,8 +42,8 @@ export class Filtering {
   /** One bit per segment the filter shows. */
   visibleBits(): Uint32Array<ArrayBuffer> {
     const n = this.data?.components.length ?? 0;
-    const all = new Uint32Array(Math.ceil(n / 32)).fill(0xffffffff);
-    if (n % 32 !== 0) all[all.length - 1] = (1 << n % 32) - 1;
+    const all = new Uint32Array(bitWords(n)).fill(0xffffffff);
+    clearTail(all, n);
     return this.shown(all);
   }
 

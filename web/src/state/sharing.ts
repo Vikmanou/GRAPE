@@ -1,4 +1,4 @@
-import { setBits } from './util/bits';
+import { setBits } from '../engine/core/bits';
 import type { LinkFile } from '../workers/protocol/pack';
 import { WorkerTerminatedError, errorMessage } from '../workers/shared/rpc';
 import { isPackedFragment, packedFragment, packedPayload } from './share/codec';

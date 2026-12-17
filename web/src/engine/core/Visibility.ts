@@ -1,3 +1,5 @@
+import { eachBit, hasBit, setBit } from './bits';
+
 /** Steps from the selection at which a segment counts as unreached. */
 export const UNREACHED = 255;
 
@@ -56,13 +58,10 @@ export function hiddenBy(filter: Filter, data: FilterData): Hidden {
   let visible = 0;
   for (let s = 0; s < n; s++) {
     if (shown(filter, data, s)) visible++;
-    else segments[s >>> 5] = (segments[s >>> 5] ?? 0) | (1 << (s & 31));
+    else setBit(segments, s);
   }
-  const isHidden = (s: number) => ((segments[s >>> 5] ?? 0) >>> (s & 31)) & 1;
   for (let l = 0; l < data.linkFrom.length; l++) {
-    if (isHidden(data.linkFrom[l] ?? 0) || isHidden(data.linkTo[l] ?? 0)) {
-      links[l >>> 5] = (links[l >>> 5] ?? 0) | (1 << (l & 31));
-    }
+    if (hasBit(segments, data.linkFrom[l] ?? 0) || hasBit(segments, data.linkTo[l] ?? 0)) setBit(links, l);
   }
   return { segments, links, visible };
 }
@@ -76,10 +75,8 @@ export function withoutHidden(bits: Uint32Array<ArrayBuffer>, hidden: Uint32Arra
 export function shownLabelSizes(sizes: Uint32Array<ArrayBuffer>, hidden: Uint32Array): Uint32Array<ArrayBuffer> {
   const n = sizes.length / 2;
   const out = sizes.slice();
-  hidden.forEach((word, w) => {
-    for (let rest = word, b = 0; rest !== 0; b++, rest >>>= 1) {
-      if (rest & 1 && w * 32 + b < n) out[n + w * 32 + b] = 0;
-    }
+  eachBit(hidden, n, (s) => {
+    out[n + s] = 0;
   });
   return out;
 }

@@ -1,3 +1,4 @@
+import { hasBit } from '../core/bits';
 import type { SegmentData, Style } from '../core/backend';
 import type { HitBands } from '../core/Bands';
 import { cssColor, segmentColor, type Strand } from '../style/colors';
@@ -40,7 +41,7 @@ export class TooManySegmentsError extends Error {
 }
 
 function bit(bits: Uint32Array | undefined, i: number): boolean {
-  return bits !== undefined && (((bits[i >>> 5] ?? 0) >>> (i & 31)) & 1) === 1;
+  return bits !== undefined && hasBit(bits, i);
 }
 
 function escape(text: string): string {

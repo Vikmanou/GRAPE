@@ -3,7 +3,8 @@ import type { Bounds } from '../core/camera';
 import type { DisplayOptions } from '../style/display';
 import type { DrawnView } from '../style/uniforms';
 import { MAX_RIBBON_WIDTH, STRAND_SHIFT } from '../style/widths';
-import { collect, coversGrid, eachBit, type Geometry, linkTouches, pieceTouches } from './grid';
+import { eachBit } from '../core/bits';
+import { collect, coversGrid, type Geometry, linkTouches, pieceTouches } from './grid';
 
 /** Items to draw: every one, or the first `count` of `items`. */
 export type ItemList = { every: true } | { every: false; items: Uint32Array; count: number };

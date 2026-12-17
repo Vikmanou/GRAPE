@@ -1,3 +1,4 @@
+import { bitWords, setBit } from './bits';
 import type { EngineCommand, EngineEvent } from '../commands';
 import type { Backend } from './backend';
 import { Selection } from './Selection';
@@ -124,9 +125,8 @@ export class Pointer {
 
   /** One bit per segment of a component. */
   componentBits(component: number): Uint32Array<ArrayBuffer> {
-    const bits = new Uint32Array(Math.ceil(this.components.length / 32));
-    for (const segment of this.inComponents(new Set([component])))
-      bits[segment >>> 5] = (bits[segment >>> 5] ?? 0) | (1 << (segment & 31));
+    const bits = new Uint32Array(bitWords(this.components.length));
+    for (const segment of this.inComponents(new Set([component]))) setBit(bits, segment);
     return bits;
   }
 

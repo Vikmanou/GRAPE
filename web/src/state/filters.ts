@@ -1,3 +1,4 @@
+import { eachBit } from '../engine/core/bits';
 import type { Filter } from '../engine/core/Visibility';
 import { shownGraph } from './load';
 import type { Context } from './store';
@@ -83,11 +84,9 @@ export function createFilterSlice(ctx: Context): FilterSlice {
       if (!graph || count === 0) return;
       const ranks = graph.topology.components;
       const shown = new Uint8Array(graph.components.segments.length);
-      for (const [w, word] of bits.entries()) {
-        for (let b = 0, rest = word; rest !== 0; b++, rest >>>= 1) {
-          if (rest & 1) shown[ranks[w * 32 + b] ?? 0] = 1;
-        }
-      }
+      eachBit(bits, ranks.length, (s) => {
+        shown[ranks[s] ?? 0] = 1;
+      });
       apply({ ...get().filters, components: shown });
     },
 
