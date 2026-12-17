@@ -1,4 +1,5 @@
 pub(crate) mod bases;
+pub(crate) mod bits;
 pub mod csr;
 pub(crate) mod custom;
 pub(crate) mod graph;

@@ -4,6 +4,7 @@
 //! cooling schedule again.
 
 use super::Layout;
+use crate::store::bits;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Refining {
@@ -12,12 +13,6 @@ pub(crate) enum Refining {
     Pinned,
     /// Only the selected, unpinned segments move.
     Selection,
-}
-
-/// One bit per segment.
-pub(crate) fn bit(bits: &[u32], segment: u32) -> bool {
-    bits.get(segment as usize / 32)
-        .is_some_and(|w| w >> (segment % 32) & 1 == 1)
 }
 
 impl Layout {
@@ -103,7 +98,8 @@ impl Layout {
     pub(crate) fn set_mobility(&mut self, selected: Option<&[u32]>) {
         let mut step = self.levels[0].step_sizes();
         for s in 0..self.chains.start.len() as u32 {
-            let movable = !bit(&self.pins, s) && selected.is_none_or(|bits| bit(bits, s));
+            let movable =
+                !bits::has(&self.pins, s) && selected.is_none_or(|selected| bits::has(selected, s));
             if !movable {
                 for p in self.chains.first(s)..=self.chains.last(s) {
                     step[p as usize] = 0.0;

@@ -2,7 +2,7 @@
 //! As Bandage's `labelNeighbouringNodesAsDrawn` (graph/debruijnnode.cpp), a
 //! step follows any link at either end, whatever its orientation.
 
-use crate::analysis::query::set_bits;
+use crate::store::bits;
 use crate::store::graph::Graph;
 
 /// Distances at or past this are not searched.
@@ -12,7 +12,7 @@ pub const UNREACHED: u8 = u8::MAX;
 pub fn distances(g: &Graph, from: &[u32]) -> Vec<u8> {
     let n = g.segments.len();
     let mut distance = vec![UNREACHED; n];
-    let mut frontier: Vec<u32> = set_bits(from).filter(|&s| (s as usize) < n).collect();
+    let mut frontier: Vec<u32> = bits::ones(from).filter(|&s| (s as usize) < n).collect();
     for &s in &frontier {
         distance[s as usize] = 0;
     }

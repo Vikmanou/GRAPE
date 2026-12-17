@@ -1,6 +1,7 @@
 //! Questions the info panel, find and export ask about loaded segments.
 
 use crate::analysis::stats::nx;
+use crate::store::bits;
 use crate::store::csr::end;
 use crate::store::graph::Graph;
 use crate::write::fasta::bandage_order;
@@ -96,7 +97,7 @@ pub fn selection_summary(g: &Graph, bits: &[u32]) -> SelectionSummary {
     let (mut depth_sum, mut depth_weight) = (0.0f64, 0.0f64);
     let (mut gc_sum, mut gc_weight) = (0.0f64, 0.0f64);
     let mut lengths = Vec::new();
-    for id in set_bits(bits).filter(|&id| (id as usize) < g.segments.len()) {
+    for id in bits::ones(bits).filter(|&id| (id as usize) < g.segments.len()) {
         let i = id as usize;
         let length = g.segments.length[i];
         count += 1;
@@ -129,14 +130,6 @@ pub fn selection_summary(g: &Graph, bits: &[u32]) -> SelectionSummary {
             f64::NAN
         },
     }
-}
-
-pub fn set_bits(bits: &[u32]) -> impl Iterator<Item = u32> + '_ {
-    bits.iter().enumerate().flat_map(|(w, &word)| {
-        (0..32)
-            .filter(move |b| word >> b & 1 == 1)
-            .map(move |b| w as u32 * 32 + b)
-    })
 }
 
 /// Ids of the names that exist, then the names that do not.

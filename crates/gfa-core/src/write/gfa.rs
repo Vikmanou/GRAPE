@@ -9,7 +9,7 @@
 //! the links whose two segments are both kept.
 
 use crate::store::graph::{DepthTag, Graph};
-use crate::store::{CustomTags, link_bits};
+use crate::store::{CustomTags, bits, link_bits};
 use crate::write::colour_names::BANDAGE_COLOUR_NAMES;
 use crate::write::fasta::{DEFAULT_DEPTH, format_g, integer};
 use std::cmp::Ordering;
@@ -18,10 +18,7 @@ use std::cmp::Ordering;
 pub type Keep<'a> = Option<&'a [u32]>;
 
 fn kept(keep: Keep, segment: u32) -> bool {
-    keep.is_none_or(|bits| {
-        bits.get(segment as usize / 32)
-            .is_some_and(|word| word >> (segment % 32) & 1 == 1)
-    })
+    keep.is_none_or(|bits| bits::has(bits, segment))
 }
 
 /// Segments in the order of Bandage's node map. QMap orders node names as
