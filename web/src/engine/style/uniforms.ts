@@ -2,10 +2,10 @@ import type { Geometry } from '../../workers/protocol/layout';
 import type { SegmentData, Style, View } from '../core/backend';
 import type { Bounds } from '../core/camera';
 import { mix, NO_TAG_COLOR, UNIFORM_COLOR, UNIFORM_REVERSE_COLOR } from './colors';
-import { COLOR_MODES } from './display';
+import { COLOR_MODES, type DisplayOptions } from './display';
 import { packRgba, palettes, type Rgba } from './palette';
 import { ramp, RAMP_SIZE } from './ramps';
-import { LINK_WIDTH, linkFade, outlineWidth, RIBBON_WIDTH, STRAND_SHIFT } from './widths';
+import { LINK_WIDTH, linkFade, MAX_RIBBON_WIDTH, outlineWidth, RIBBON_WIDTH, STRAND_SHIFT } from './widths';
 
 // The blocks below are laid out for both shader languages: WGSL's uniform
 // rules and std140 give these fields the same offsets.
@@ -62,6 +62,25 @@ export function selectionArea(view: View, style: Style, box: Bounds): { area: Bo
     area: { minX: x(box.minX), minY: y(box.minY), maxX: x(box.maxX), maxY: y(box.maxY) },
     half: Math.max(RIBBON_WIDTH / 2, 0.5 / view.zoom) + shift,
   };
+}
+
+/** The view in world units, grown by `padX` and `padY` on each side. */
+export function viewBounds(view: View, padX: number, padY = padX): Bounds {
+  const halfWidth = view.width / 2 / view.zoom + padX;
+  const halfHeight = view.height / 2 / view.zoom + padY;
+  return {
+    minX: view.centerX - halfWidth,
+    minY: view.centerY - halfHeight,
+    maxX: view.centerX + halfWidth,
+    maxY: view.centerY + halfHeight,
+  };
+}
+
+/** How far past the view a culled piece may lie and still show: its widest ribbon, its outline and two pixels of slack. */
+export function cullPad(view: DrawnView, display: DisplayOptions): number {
+  const worldPerPixel = (view.pixelScale ?? 1) / view.zoom;
+  const widest = (display.widthByDepth ? MAX_RIBBON_WIDTH / 2 : view.ribbonHalf) + (display.double ? STRAND_SHIFT : 0);
+  return Math.max(widest, worldPerPixel / 2) + view.outlineWidth + 2 * worldPerPixel;
 }
 
 /** `View` in graph.wgsl and the graph shaders: 28 words. */

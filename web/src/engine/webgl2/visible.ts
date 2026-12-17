@@ -1,8 +1,7 @@
 import type { PositionGrid } from '../../workers/protocol/layout';
 import type { Bounds } from '../core/camera';
 import type { DisplayOptions } from '../style/display';
-import type { DrawnView } from '../style/uniforms';
-import { MAX_RIBBON_WIDTH, STRAND_SHIFT } from '../style/widths';
+import { cullPad, type DrawnView, viewBounds } from '../style/uniforms';
 import { eachBit } from '../core/bits';
 import { collect, coversGrid, type Geometry, linkTouches, pieceTouches } from './grid';
 
@@ -39,18 +38,7 @@ export class Visible {
 
   /** The view in world units, padded as the WebGPU cull pads it. */
   static area(view: DrawnView, display: DisplayOptions): Bounds {
-    const worldPerPixel = (view.pixelScale ?? 1) / view.zoom;
-    const widest =
-      (display.widthByDepth ? MAX_RIBBON_WIDTH / 2 : view.ribbonHalf) + (display.double ? STRAND_SHIFT : 0);
-    const pad = Math.max(widest, worldPerPixel / 2) + view.outlineWidth + 2 * worldPerPixel;
-    const halfWidth = view.width / 2 / view.zoom + pad;
-    const halfHeight = view.height / 2 / view.zoom + pad;
-    return {
-      minX: view.centerX - halfWidth,
-      minY: view.centerY - halfHeight,
-      maxX: view.centerX + halfWidth,
-      maxY: view.centerY + halfHeight,
-    };
+    return viewBounds(view, cullPad(view, display));
   }
 
   pieces(grid: PositionGrid | undefined, area: Bounds): ItemList {

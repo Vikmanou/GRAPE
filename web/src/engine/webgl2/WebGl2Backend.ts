@@ -14,7 +14,7 @@ import type { Hidden } from '../core/Visibility';
 import { CpuLayoutDriver } from '../layout/CpuLayoutDriver';
 import { DEFAULT_DISPLAY } from '../style/display';
 import { palettes } from '../style/palette';
-import { drawnView, selectionArea } from '../style/uniforms';
+import { drawnView, selectionArea, viewBounds } from '../style/uniforms';
 import type { Atlas } from '../text/Atlas';
 import { capture } from './capture';
 import { Resources } from './context';
@@ -217,12 +217,7 @@ export class WebGl2Backend implements Backend {
     if (!view || !graph?.grid || !sizes || !this.positioned || this.destroyed) return Promise.resolve(NO_LABELS);
     const padX = (this.widestLabel.chars * metrics.advance) / 2 / view.zoom;
     const padY = (this.widestLabel.lines * metrics.lineHeight) / 2 / view.zoom;
-    const area = {
-      minX: view.centerX - view.width / 2 / view.zoom - padX,
-      minY: view.centerY - view.height / 2 / view.zoom - padY,
-      maxX: view.centerX + view.width / 2 / view.zoom + padX,
-      maxY: view.centerY + view.height / 2 / view.zoom + padY,
-    };
+    const area = viewBounds(view, padX, padY);
     const { pieces, links, segments, segmentStarts, segmentPieces } = graph.geometry;
     const g = { positions: graph.positions, pieces, links };
     const { marks, items } = this.scratch;

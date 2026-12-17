@@ -3,8 +3,15 @@ import type { SegmentData, Style } from '../core/backend';
 import type { Hidden } from '../core/Visibility';
 import { BAND_WORDS } from '../core/Bands';
 import { DEFAULT_DISPLAY } from '../style/display';
-import { MAX_RIBBON_WIDTH, STRAND_SHIFT } from '../style/widths';
-import { type DrawnView, FIELDS, packView, type SegmentField, type StyledGraph, VIEW_BYTES } from '../style/uniforms';
+import {
+  cullPad,
+  type DrawnView,
+  FIELDS,
+  packView,
+  type SegmentField,
+  type StyledGraph,
+  VIEW_BYTES,
+} from '../style/uniforms';
 import { Cull, type CullView } from './cull';
 import { Buffers } from './layout/gpu';
 import type { Kernels } from './layout/kernels';
@@ -294,15 +301,12 @@ export class Renderer {
     const graph = this.graph;
     if (!graph || (!graph.pieceCull && !graph.links)) return;
     const worldPerPixel = (view.pixelScale ?? 1) / view.zoom;
-    const { widthByDepth, double } = this.style.display;
-    const widest = (widthByDepth ? MAX_RIBBON_WIDTH / 2 : view.ribbonHalf) + (double ? STRAND_SHIFT : 0);
-    const ribbonHalf = Math.max(widest, worldPerPixel / 2);
     const area: CullView = {
       centerX: view.centerX,
       centerY: view.centerY,
       halfWidth: view.width / 2 / view.zoom,
       halfHeight: view.height / 2 / view.zoom,
-      pad: ribbonHalf + view.outlineWidth + 2 * worldPerPixel,
+      pad: cullPad(view, this.style.display),
       ribbonHalf: view.ribbonHalf,
       hover: view.hover,
       spriteWorld: this.style.display.spritePx * worldPerPixel,
